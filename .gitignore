@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+/doc/
+/Meta/
+
+.DS_Store
+.Rproj.user/
+*.Rproj
+vignettes/extra-credit_files/
+vignettes/extra-credit_cache/

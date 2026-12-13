@@ -65,19 +65,101 @@ knitr::kable(res$table, digits = 3)
 res$sigma_hat
 ```
 
+### Standard error verification
+
+The covariance matrix of the estimated coefficients
+is calculated using the estimated error variance
+and the design matrix.
+
+```{r matrix-check}
+X <- model.matrix(res$fit)
+sigma2_hat <- summary(res$fit)$sigma^2
+
+cov_matrix <- sigma2_hat * solve(t(X) %*% X)
+
+se_matrix <- sqrt(diag(cov_matrix))
+se_lm <- coef(summary(res$fit))[, "Std. Error"]
+
+knitr::kable(cbind(se_matrix, se_lm), digits = 6)
+
+all.equal(se_matrix, se_lm)
+```
+
+The standard errors calculated using the matrix
+formula agree with those reported by lm().
+The standard errors calculated using the matrix
+formula agree with those reported by lm().
+
+### Residual plot
+
+```{r residual-plot}
+plot(fitted(res$fit), residuals(res$fit),
+     xlab = "Fitted values",
+     ylab = "Residuals",
+     main = "Residuals vs Fitted Values",
+     pch = 19)
+abline(h = 0, col = "red", lty = 2)
+```
+
 ## 5. Overlay
 
 ```{r overlay}
 plot_overlay(transform(paper, y1 = y), res$fit, beta)
-curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+curve_table(res$fit, seq(-7, 7, by = 1))
 ```
+
+### Hand-drawn fitted curve
+
+```{r paper-photo, echo=FALSE, out.width="80%"}
+knitr::include_graphics(
+  system.file("extdata", "paper_fitted.jpg",
+              package = "wendiquad")
+)
+```
+
+The fitted quadratic curve is drawn in red alongside
+the original pencil curve and observed data points.
 
 ## 6. Do the standard errors mean what we say?
 
-```{r mc, cache = TRUE}
+```{r mc, cache=TRUE}
 knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
 ```
 
+### Comparison with unrounded data
+
+```{r rounding-comparison}
+fit_exact <- lm(y ~ x + I(x^2), data = dat)
+fit_rounded <- lm(y1 ~ x + I(x^2), data = dat)
+
+comparison <- cbind(
+  Exact = coef(fit_exact),
+  Rounded = coef(fit_rounded),
+  Transcribed = coef(res$fit)
+)
+
+knitr::kable(comparison, digits = 2)
+```
+
+### Correlation between coefficient estimates
+
+```{r coefficient-correlation}
+knitr::kable(cov2cor(vcov(res$fit)), digits = 3)
+```
+
+The intercept and quadratic coefficient have a
+strong negative correlation of approximately -0.744.
+The linear coefficient has relatively weak
+correlations with the other two coefficients.
+
 ## 7. Reflection
 
-Write 150-300 words (see the assignment).
+The fitted quadratic model recovered the underlying relationship reasonably well. The 95% confidence intervals covered the true intercept and quadratic coefficient but did not cover the true linear coefficient. This is not necessarily evidence of a problem with the model, since confidence intervals do not guarantee coverage in every individual experiment. The estimated error standard deviation of 2.135 was also close to the true value of 2.10.
+
+Across 1,000 Monte Carlo simulations, the coverage rates were 95.5%, 95.7%, and 94.9%, respectively. The empirical standard deviations were close to the mean reported standard errors, supporting the theoretical properties of the regression model.
+
+Rounding and transcription introduced relatively small errors. Nine observations differed by more than 0.05, with a maximum absolute difference of 0.2 and an RMSE of 0.0632. Comparing the exact, rounded, and transcribed datasets showed that only the intercept changed at two decimal places.
+
+The intercept and quadratic coefficient had a strong negative correlation of -0.744, while the linear coefficient had relatively weak correlations with the other coefficients.
+
+ChatGPT successfully produced a complete transcription of the 30 observations, although some values were inaccurate. Since the AI had previously seen the original simulated data, the transcription was not a fully independent assessment of its visual accuracy. Comparing the transcription against the original dataset provided a numerical check and highlighted the importance of independently verifying AI-generated results.

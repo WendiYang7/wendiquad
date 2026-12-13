@@ -1,1 +1,3 @@
-library(testthat); library(ecquad); test_check("ecquad")
+library(testthat)
+library(wendiquad)
+test_check("wendiquad")
