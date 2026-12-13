@@ -34,14 +34,28 @@ knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
 
 ## 3. Data entry
 
+I used Option B to transcribe the hand-plotted data
+from a photograph using ChatGPT (GPT-6.2).
+
+I uploaded the photograph and subsequently asked
+"can u input na for me". The AI had access to the
+original simulated data earlier in the conversation,
+so the transcription was not fully blinded.
+
 ```{r import}
-## Option A: typed by hand from your paper
-## paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquad"))
-## Option B: transcribed by an AI from your photo (record the tool and prompt)
-## ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
-paper <- data.frame(x = dat$x, y = dat$y1)   # placeholder: replace with your import
-compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
+paper <- read.csv(system.file("extdata", "ai.csv",
+                              package = "wendiquad"))
+
+truth <- data.frame(x = dat$x, y = dat$y1)
+
+compare_datasets(truth, paper)
 ```
+
+Nine of the 30 observations differed from the
+original rounded data by more than 0.05. The maximum
+absolute difference was 0.2, and the RMSE was 0.0632.
+These discrepancies were small relative to the
+assigned error standard deviation of 2.10.
 
 ## 4. Fit
 
