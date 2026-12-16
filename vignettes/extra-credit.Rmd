@@ -87,8 +87,6 @@ all.equal(se_matrix, se_lm)
 
 The standard errors calculated using the matrix
 formula agree with those reported by lm().
-The standard errors calculated using the matrix
-formula agree with those reported by lm().
 
 ### Residual plot
 
