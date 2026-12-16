@@ -115,8 +115,8 @@ knitr::include_graphics(
 )
 ```
 
-The fitted quadratic curve is drawn in red alongside
-the original pencil curve and observed data points.
+The fitted quadratic curve is drawn in orange alongside
+the true curve (in pencil) and the observed data points.
 
 ## 6. Do the standard errors mean what we say?
 
